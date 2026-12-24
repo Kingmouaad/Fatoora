@@ -36,7 +36,16 @@ export function ClientPanel({ client, onClose }: ClientPanelProps) {
     () => {
       if (!closing) return;
       const duration = window.matchMedia(MOTION_OK).matches ? 0.22 : 0;
-      gsap.to(dialog.current, { xPercent: 100, duration, ease: "power2.in", overwrite: true, onComplete: onClose });
+      gsap.to(dialog.current, {
+        xPercent: 100,
+        duration,
+        ease: "power2.in",
+        overwrite: true,
+        onComplete: () => {
+          dialog.current?.close(); // this is what sends focus back to the row
+          onClose();
+        },
+      });
     },
     { dependencies: [closing] },
   );

@@ -73,6 +73,7 @@
     background: var(--color-page);
     color: var(--color-ink);
     font-size: 14px;
+    line-height: 1.3;
     -webkit-font-smoothing: antialiased;
   }
   button:not(:disabled),

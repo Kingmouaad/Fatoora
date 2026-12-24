@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addMonths, monthInstants, nextDeadline, todayInAlgiers } from "@/lib/dates";
+import { addMonths, formatDate, formatDayMonth, formatMonth, monthInstants, nextDeadline, todayInAlgiers } from "@/lib/dates";
 import { canMoveTo, invoiceNumber } from "@/lib/invoice-status";
 import { canAddClient, canCreateInvoice } from "@/lib/plan";
 import { clientSchema, invoiceSchema } from "@/lib/schemas";
@@ -17,6 +17,9 @@ test("the deadline is the next 20th", () => {
   assert.deepEqual(nextDeadline("2026-07-20"), { date: "2026-08-20", daysLeft: 31 });
   assert.deepEqual(nextDeadline("2026-12-24"), { date: "2027-01-20", daysLeft: 27 });
   assert.equal(addMonths("2026-01", -1), "2025-12");
+  assert.equal(formatDate("2026-09-05"), "05 Sep 2026");
+  assert.equal(formatDayMonth("2026-07-05"), "5 Jul");
+  assert.equal(formatMonth("2026-12"), "December 2026");
 });
 
 test("free plan limits", () => {

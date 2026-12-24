@@ -55,18 +55,26 @@ export function nextDeadline(today: string): { date: string; daysLeft: number } 
   return { date, daysLeft };
 }
 
-function format(date: string, options: Intl.DateTimeFormatOptions): string {
-  return toDbDate(date).toLocaleDateString("en-GB", { ...options, timeZone: "UTC" });
+// Written out instead of toLocaleDateString: Node and browsers disagree on some
+// names ("Sep" or "Sept"), which breaks React hydration.
+const MONTHS =
+  "January February March April May June July August September October November December".split(" ");
+
+function monthName(date: string): string {
+  return MONTHS[Number(date.slice(5, 7)) - 1];
 }
 
+/** "2026-07-05" -> "05 Jul 2026" */
 export function formatDate(date: string): string {
-  return format(date, { day: "2-digit", month: "short", year: "numeric" });
+  return `${date.slice(8)} ${monthName(date).slice(0, 3)} ${date.slice(0, 4)}`;
 }
 
+/** "2026-07-05" -> "5 Jul" */
 export function formatDayMonth(date: string): string {
-  return format(date, { day: "numeric", month: "short" });
+  return `${Number(date.slice(8))} ${monthName(date).slice(0, 3)}`;
 }
 
+/** "2026-07" -> "July 2026" */
 export function formatMonth(month: string): string {
-  return format(`${month}-01`, { month: "long", year: "numeric" });
+  return `${monthName(month)} ${month.slice(0, 4)}`;
 }

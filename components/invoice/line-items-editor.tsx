@@ -12,7 +12,7 @@ type LineItemsEditorProps = {
   onChange: (lines: EditableLine[]) => void;
 };
 
-const COLUMNS = "sm:grid-cols-[1fr_64px_104px_104px_30px]";
+const COLUMNS = "sm:grid-cols-[1fr_58px_96px_96px_30px]";
 
 export function emptyLine(): EditableLine {
   return { key: crypto.randomUUID(), description: "", quantity: "1", unitPrice: "" };
