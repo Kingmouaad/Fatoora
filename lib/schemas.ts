@@ -60,7 +60,6 @@ export const invoiceSchema = z.object({
     .refine((lines) => calculateTotals(lines).total > 0, "The total must be more than zero"),
 });
 
-export const monthSchema = z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/);
 export const planSchema = z.enum(["FREE", "PRO"]);
 
 /** What the editor sends: number fields are still text. No totals, on purpose. */

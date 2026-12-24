@@ -189,7 +189,7 @@ async function moveTo(tx: Db, userId: string, id: string, to: InvoiceStatus): Pr
   }
   const seller = await getSeller(userId, tx);
   if (to === "SENT" && !seller) throw new RuleError("Add your business details before issuing an invoice.");
-  const { id: _clientId, ...client } = await requireOwnClient(tx, userId, invoice.clientId);
+  const client = await requireOwnClient(tx, userId, invoice.clientId);
   await tx.invoice.update({
     where: { id },
     data: { status: to, sellerSnapshot: seller ?? undefined, clientSnapshot: client },
