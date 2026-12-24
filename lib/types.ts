@@ -48,6 +48,6 @@ export type InvoiceDetails = {
 };
 
 /** What every server action answers. fieldErrors keys match the form's input names. */
-export type ActionResult =
-  | { ok: true }
+export type ActionResult<T = void> =
+  | { ok: true; data: T }
   | { ok: false; error: string; fieldErrors?: Record<string, string> };
