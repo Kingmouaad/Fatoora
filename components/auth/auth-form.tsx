@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { authClient } from "@/lib/auth-client";
+import { FREE_LIMITS } from "@/lib/plan";
 
 const COPY = {
   "sign-in": {
@@ -17,7 +18,7 @@ const COPY = {
   },
   "sign-up": {
     title: "Create your account",
-    subtitle: "Free for 5 invoices a month and 3 clients.",
+    subtitle: `Free for ${FREE_LIMITS.invoicesPerMonth} invoices a month and ${FREE_LIMITS.clients} clients.`,
     submit: "Create account",
     question: "Already have an account?",
     other: { href: "/sign-in", label: "Sign in" },
