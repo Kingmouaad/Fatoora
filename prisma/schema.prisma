@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  CANCELLED
+}
+
+// ---------- Better Auth tables ----------
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  /// Not declared to Better Auth, so a sign-up request can never set it.
+  plan Plan @default(FREE)
+
+  sessions        Session[]
+  accounts        Account[]
+  businessProfile BusinessProfile?
+  clients         Client[]
+  invoices        Invoice[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  /// Hashed by Better Auth, never plain text.
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------- Fatoora tables ----------
+
+/// The seller's details. The row exists only once the form is complete.
+model BusinessProfile {
+  userId  String @id
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name    String
+  address String
+  email   String
+  phone   String
+  nif     String
+  nis     String
+  anae    String
+}
+
+model Client {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  nif       String
+  nis       String
+  address   String
+  email     String
+  phone     String
+  createdAt DateTime  @default(now())
+  invoices  Invoice[]
+
+  @@index([userId])
+}
+
+model Invoice {
+  id       String        @id @default(cuid())
+  userId   String
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId String
+  /// NoAction: a client with invoices cannot be deleted (checked when the statement ends).
+  client   Client        @relation(fields: [clientId], references: [id], onDelete: NoAction)
+  /// Together they make the number: FAC-<year>-<sequence>.
+  year     Int
+  sequence Int
+  status   InvoiceStatus @default(DRAFT)
+
+  issueDate DateTime @db.Date
+
+  /// Centimes, always calculated by the server.
+  subtotal BigInt
+  timbre   BigInt
+  total    BigInt
+
+  /// Copies taken when the invoice leaves DRAFT. Later edits do not change them.
+  sellerSnapshot Json?
+  clientSnapshot Json?
+
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  lines     InvoiceLine[]
+
+  @@unique([userId, year, sequence])
+  @@index([userId, issueDate])
+  @@index([userId, createdAt])
+  @@index([clientId])
+}
+
+model InvoiceLine {
+  id          String  @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  position    Int
+  description String
+  /// Hundredths of a unit: 1.5 is stored as 150.
+  quantity    Int
+  /// Centimes.
+  unitPrice   BigInt
+
+  @@unique([invoiceId, position])
+}
