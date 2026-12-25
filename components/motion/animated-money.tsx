@@ -6,9 +6,10 @@ import { useRef } from "react";
 import { formatMoney } from "@/lib/money";
 import { MOTION_OK } from "./reveal";
 
-/** Counts up to an amount. The server already rendered the final text, so it is never wrong or empty. */
+/** Counts up to an amount, then from the old amount to the new one when it changes. The server already rendered the final text, so it is never wrong or empty. */
 export function AnimatedMoney({ centimes }: { centimes: number }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const shown = useRef(0);
 
   useGSAP(
     () => {
@@ -18,7 +19,8 @@ export function AnimatedMoney({ centimes }: { centimes: number }) {
         node.textContent = formatMoney(Math.round(value));
       };
       gsap.matchMedia().add(MOTION_OK, () => {
-        const counter = { value: 0 };
+        const counter = { value: shown.current };
+        shown.current = centimes;
         gsap.to(counter, {
           value: centimes,
           duration: 0.9,

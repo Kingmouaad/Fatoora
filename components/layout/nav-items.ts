@@ -10,9 +10,9 @@ export const NAV_ITEMS = [
 
 /** Most specific path first: the first match wins. */
 const HEADINGS = [
-  ["/dashboard", "Dashboard", "This month's overview at a glance"],
-  ["/invoices/new", "New invoice", "Build it on the left — preview updates live on the right"],
-  ["/invoices/", "Invoice", "Exactly what your client receives"],
+  ["/dashboard", "Dashboard", "What came in, what is owed, what to declare"],
+  ["/invoices/new", "New invoice", "The FACTURE writes itself as you type"],
+  ["/invoices/", "Invoice", "The document, its stamp, its next step"],
   ["/invoices", "Invoices", "Every invoice, newest first"],
   ["/clients", "Clients", "Your billing directory"],
   ["/declaration", "Monthly declaration", "One figure to declare on anae.dz"],

@@ -2,6 +2,7 @@ import { formatDate } from "@/lib/dates";
 import { type InvoiceTotals, lineTotal } from "@/lib/invoice-math";
 import { formatMoney, formatQuantity } from "@/lib/money";
 import type { ClientDetails, InvoiceLine, Seller } from "@/lib/types";
+import { Stamp, type StampStatus } from "./stamp";
 
 export type InvoiceDocumentProps = {
   number: string;
@@ -10,7 +11,8 @@ export type InvoiceDocumentProps = {
   client: ClientDetails | null;
   lines: InvoiceLine[];
   totals: InvoiceTotals;
-  cancelled?: boolean;
+  /** A draft has no stamp yet. */
+  stamp?: StampStatus;
 };
 
 const HEAD = "px-1 py-2 text-[10px] font-bold tracking-wider text-[#6b6b72] uppercase";
@@ -20,7 +22,7 @@ const AMOUNT = "px-1 py-2.5 text-right font-mono tabular-nums whitespace-nowrap"
  * The white FACTURE. It only turns props into markup, so the live preview, the
  * invoice page and the print page all show exactly the same document.
  */
-export function InvoiceDocument({ number, issueDate, seller, client, lines, totals, cancelled }: InvoiceDocumentProps) {
+export function InvoiceDocument({ number, issueDate, seller, client, lines, totals, stamp }: InvoiceDocumentProps) {
   return (
     <article
       lang="fr"
@@ -36,11 +38,13 @@ export function InvoiceDocument({ number, issueDate, seller, client, lines, tota
               {[seller?.email, seller?.phone].filter(Boolean).join(" · ")}
             </div>
           </div>
-          <div className="@lg:text-right">
-            <div className="text-[22px] font-bold tracking-[.06em] text-[#111]">FACTURE</div>
-            <div className="mt-1 font-mono text-[#444]">{number}</div>
-            <div className="mt-0.5 text-[#666]">{issueDate ? formatDate(issueDate) : "—"}</div>
-            {cancelled && <div className="mt-1 font-bold text-rose-600">ANNULÉE</div>}
+          <div className="flex justify-between gap-3 @max-lg:w-full @lg:text-right">
+            <div>
+              <div className="font-display text-[25px] leading-none font-extrabold tracking-[.05em] text-[#111]">FACTURE</div>
+              <div className="mt-1 font-mono text-[#444]">{number}</div>
+              <div className="mt-0.5 text-[#666]">{issueDate ? formatDate(issueDate) : "—"}</div>
+            </div>
+            {stamp && <Stamp status={stamp} number={number} className="w-[148px] self-center @lg:hidden" />}
           </div>
         </header>
 
@@ -77,13 +81,17 @@ export function InvoiceDocument({ number, issueDate, seller, client, lines, tota
           </tbody>
         </table>
 
-        <dl className="mb-[26px] ml-auto flex max-w-[250px] break-inside-avoid flex-col gap-[7px] text-[#555]">
-          <TotalRow label="Sous-total HT">{formatMoney(totals.subtotal)}</TotalRow>
-          <TotalRow label="Droit de timbre (1%)">{formatMoney(totals.timbre)}</TotalRow>
-          <TotalRow label="Total TTC" strong>
-            {formatMoney(totals.total)} DA
-          </TotalRow>
-        </dl>
+        {/* The stamp has its own place, so it never covers a figure: here, or beside the title when the sheet is narrow. */}
+        <div className="mb-[26px] flex break-inside-avoid flex-wrap-reverse items-center justify-around gap-x-4 gap-y-7">
+          {stamp && <Stamp status={stamp} number={number} className="w-[180px] @max-lg:hidden" />}
+          <dl className="ml-auto flex w-[250px] max-w-full flex-col gap-[7px] text-[#555]">
+            <TotalRow label="Sous-total HT">{formatMoney(totals.subtotal)}</TotalRow>
+            <TotalRow label="Droit de timbre (1%)">{formatMoney(totals.timbre)}</TotalRow>
+            <TotalRow label="Total TTC" strong>
+              {formatMoney(totals.total)} DA
+            </TotalRow>
+          </dl>
+        </div>
 
         <footer className="break-inside-avoid border-t border-[#eee] pt-3.5 text-[11px] leading-[1.7] text-[#6b6b72]">
           <div className="font-semibold text-[#333]">TVA non applicable — art. 282 du CIDTA</div>

@@ -14,7 +14,7 @@ export function UsageBar({ label, used, limit }: UsageBarProps) {
       <div className="h-[7px] overflow-hidden rounded-full bg-white/7">
         <div
           data-bar
-          className={`h-full origin-left rounded-full ${nearLimit ? "warn-gradient" : "brand-gradient"} ${limit === null ? "opacity-40" : ""}`}
+          className={`h-full origin-left rounded-full ${nearLimit ? "bg-warn" : "bg-brand"} ${limit === null ? "opacity-40" : ""}`}
           style={{ width: `${percent}%` }}
         />
       </div>

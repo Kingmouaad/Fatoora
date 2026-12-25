@@ -92,7 +92,7 @@ export function ClientPanel({ client, onClose }: ClientPanelProps) {
             type="button"
             onClick={close}
             aria-label="Close"
-            className="ml-auto flex size-8 items-center justify-center rounded-lg border border-white/8 text-[#9a9aa4] hover:bg-white/5"
+            className="ml-auto flex size-8 max-sm:size-11 items-center justify-center rounded-lg border border-white/8 text-muted hover:bg-white/5"
           >
             <CloseIcon size={15} />
           </button>

@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { flushSync } from "react-dom";
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import type { InvoiceFormValues } from "@/lib/schemas";
 
@@ -19,8 +21,14 @@ export function emptyLine(): EditableLine {
 }
 
 export function LineItemsEditor({ lines, lineTotals, errors, onChange }: LineItemsEditorProps) {
+  const list = useRef<HTMLUListElement>(null);
   const update = (key: string, change: Partial<EditableLine>) =>
     onChange(lines.map((line) => (line.key === key ? { ...line, ...change } : line)));
+
+  function addLine() {
+    flushSync(() => onChange([...lines, emptyLine()]));
+    list.current?.lastElementChild?.querySelector("input")?.focus(); // ready to type
+  }
 
   return (
     <fieldset className="min-w-0">
@@ -31,21 +39,21 @@ export function LineItemsEditor({ lines, lineTotals, errors, onChange }: LineIte
         <span className="text-right">Unit price</span>
         <span className="text-right">Total</span>
       </div>
-      <ul className="flex flex-col gap-2">
+      <ul ref={list} className="flex flex-col gap-2">
         {lines.map((line, index) => {
           const n = index + 1;
           const invalid = (field: string) => (errors[`lines.${index}.${field}`] ? true : undefined);
           return (
             <li
               key={line.key}
-              className={`grid grid-cols-[64px_1fr_1fr_30px] items-center gap-2 max-sm:border-b max-sm:border-line max-sm:pb-3 ${COLUMNS}`}
+              className={`grid grid-cols-[60px_1fr_1fr_44px] items-center gap-2 max-sm:border-b max-sm:border-line max-sm:pb-3 ${COLUMNS}`}
             >
               <input
                 aria-label={`Line ${n} description`}
                 aria-invalid={invalid("description")}
                 value={line.description}
                 onChange={(event) => update(line.key, { description: event.target.value })}
-                placeholder="Description"
+                placeholder="What did you do?"
                 maxLength={200}
                 className="field text-[13px] max-sm:col-span-4"
               />
@@ -65,7 +73,7 @@ export function LineItemsEditor({ lines, lineTotals, errors, onChange }: LineIte
                 type="number"
                 min="0"
                 step="0.01"
-                placeholder="0"
+                placeholder="Price"
                 value={line.unitPrice}
                 onChange={(event) => update(line.key, { unitPrice: event.target.value })}
                 className="field px-2 text-right font-mono text-[13px]"
@@ -78,7 +86,7 @@ export function LineItemsEditor({ lines, lineTotals, errors, onChange }: LineIte
                 aria-label={`Remove line ${n}`}
                 disabled={lines.length === 1}
                 onClick={() => onChange(lines.filter((other) => other.key !== line.key))}
-                className="flex size-[30px] items-center justify-center rounded-[7px] border border-white/8 text-faint not-disabled:hover:border-rose-500/30 not-disabled:hover:bg-rose-500/12 not-disabled:hover:text-danger disabled:opacity-40"
+                className="flex size-[30px] items-center max-sm:size-11 justify-center rounded-[7px] border border-white/8 text-faint not-disabled:hover:border-rose-500/30 not-disabled:hover:bg-rose-500/12 not-disabled:hover:text-danger disabled:opacity-40"
               >
                 <MinusIcon size={14} />
               </button>
@@ -88,8 +96,8 @@ export function LineItemsEditor({ lines, lineTotals, errors, onChange }: LineIte
       </ul>
       <button
         type="button"
-        onClick={() => onChange([...lines, emptyLine()])}
-        className="mt-3 flex w-full items-center justify-center gap-[7px] rounded-[9px] border border-dashed border-white/14 p-[9px] text-[13px] font-medium text-[#9a9aa4] hover:border-violet-500/40 hover:text-lilac"
+        onClick={addLine}
+        className="mt-3 flex w-full items-center justify-center gap-[7px] rounded-[9px] border border-dashed border-white/14 p-[9px] text-[13px] font-medium max-sm:min-h-11 text-muted hover:border-accent/40 hover:text-mint"
       >
         <PlusIcon size={14} />
         Add line

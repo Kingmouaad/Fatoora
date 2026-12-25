@@ -23,7 +23,7 @@ export function CopyButton({ text }: { text: string }) {
           () => setState("failed"),
         )
       }
-      className={`rounded-[9px] border border-white/14 px-[15px] py-[9px] text-[13px] font-semibold ${state === "copied" ? "bg-green-400/14 text-[#86efac]" : "bg-white/3 text-soft hover:bg-white/6"}`}
+      className={`rounded-[9px] border border-white/14 px-[15px] py-[9px] text-[13px] font-semibold max-sm:min-h-11 ${state === "copied" ? "bg-accent/14 text-mint" : "bg-white/3 text-soft hover:bg-white/6"}`}
     >
       {LABELS[state]}
     </button>

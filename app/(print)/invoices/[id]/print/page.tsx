@@ -33,7 +33,7 @@ export default async function PrintPage({ params }: Props) {
         </Link>
         <p className="text-[13px] text-muted">In the print window, choose “Save as PDF”.</p>
       </div>
-      <InvoiceDocument {...invoice} cancelled={invoice.status === "CANCELLED"} />
+      <InvoiceDocument {...invoice} stamp={invoice.status} />
     </main>
   );
 }

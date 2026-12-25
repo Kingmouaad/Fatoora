@@ -4,6 +4,7 @@ import { calculateTotals, type InvoiceTotals } from "@/lib/invoice-math";
 import { BILLED_STATUSES, canMoveTo, invoiceNumber, type InvoiceStatus } from "@/lib/invoice-status";
 import { canCreateInvoice, FREE_LIMITS } from "@/lib/plan";
 import type { InvoiceInput } from "@/lib/schemas";
+import { type MonthTurnover, turnoverByMonth } from "@/lib/turnover";
 import type { ClientDetails, InvoiceDetails, InvoiceRow, Seller } from "@/lib/types";
 import { countInvoicesThisMonth, withUserLock } from "./account";
 import { CLIENT_FIELDS, requireOwnClient } from "./clients";
@@ -61,21 +62,20 @@ export function listRecentInvoices(userId: string): Promise<InvoiceRow[]> {
   return findRows({ userId }, { take: 6 });
 }
 
-export async function getMonthSummary(userId: string, month: string) {
-  const { from, to } = monthDates(month);
-  const [billed, unpaid] = await Promise.all([
-    db.invoice.aggregate({
-      where: { userId, status: { in: BILLED_STATUSES }, issueDate: { gte: from, lt: to } },
-      _sum: { total: true },
-      _count: true,
-    }),
-    db.invoice.aggregate({ where: { userId, status: "SENT" }, _sum: { total: true } }),
+/** `months` are consecutive, oldest first. */
+export async function getTurnover(userId: string, months: string[]): Promise<MonthTurnover[]> {
+  const issueDate = { gte: monthDates(months[0]).from, lt: monthDates(months[months.length - 1]).to };
+  return turnoverByMonth(await findRows({ userId, status: { in: BILLED_STATUSES }, issueDate }), months);
+}
+
+/** Everything clients still owe, with the latest invoices. */
+export async function getUnpaid(userId: string) {
+  const where = { userId, status: "SENT" } as const;
+  const [{ _count, _sum }, latest] = await Promise.all([
+    db.invoice.aggregate({ where, _sum: { total: true }, _count: true }),
+    findRows(where, { take: 3 }),
   ]);
-  return {
-    turnover: Number(billed._sum.total ?? 0),
-    issued: billed._count,
-    unpaid: Number(unpaid._sum.total ?? 0),
-  };
+  return { count: _count, total: Number(_sum.total ?? 0), latest };
 }
 
 export async function getDeclaration(userId: string, month: string) {

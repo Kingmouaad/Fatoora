@@ -7,20 +7,22 @@ import { todayInAlgiers } from "@/lib/dates";
 import { canCreateInvoice, FREE_LIMITS } from "@/lib/plan";
 import { getAccount } from "@/server/account";
 import { listClients } from "@/server/clients";
-import { previewNextNumber } from "@/server/invoices";
+import { getInvoice, previewNextNumber } from "@/server/invoices";
 import { getSeller } from "@/server/profile";
 import { requireUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "New invoice" };
 
-export default async function NewInvoicePage() {
+export default async function NewInvoicePage({ searchParams }: PageProps<"/invoices/new">) {
   const { id: userId } = await requireUser();
   const today = todayInAlgiers();
-  const [{ plan, usage }, clients, seller, number] = await Promise.all([
+  const { from } = await searchParams;
+  const [{ plan, usage }, clients, seller, number, template] = await Promise.all([
     getAccount(userId),
     listClients(userId),
     getSeller(userId),
     previewNextNumber(userId, Number(today.slice(0, 4))),
+    typeof from === "string" ? getInvoice(userId, from) : null,
   ]);
 
   if (!canCreateInvoice(plan, usage.invoicesThisMonth)) {
@@ -40,12 +42,13 @@ export default async function NewInvoicePage() {
   return (
     <Reveal className="mx-auto max-w-[1240px]">
       <InvoiceEditor
+        key={template?.id}
         invoiceId={null}
         number={number}
         initial={{
-          clientId: clients[0].id,
+          clientId: template?.clientId ?? clients[0].id,
           issueDate: today,
-          lines: [{ key: "first", description: "", quantity: "1", unitPrice: "" }],
+          lines: template?.lines ?? [],
         }}
         clients={clients}
         seller={seller}

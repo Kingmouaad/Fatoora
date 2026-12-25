@@ -23,10 +23,10 @@ This README is also a lesson. It explains how the project is built and **why**, 
 
 | Screen | What you can do |
 | --- | --- |
-| Dashboard | See this month's turnover, issued invoices, unpaid total, days before the ANAE deadline, free usage |
-| Invoices | List, filter by status, open one |
-| Invoice editor | Edit lines with a live FACTURE preview, save a draft, issue it |
-| Invoice page | Mark as paid / unpaid, cancel, export as PDF (Pro) |
+| Dashboard | See six months of turnover as piles of paper (one sheet = one invoice), what is unpaid, the days before the ANAE deadline, free usage |
+| Invoices | List, filter by status, open one, mark one as paid without opening it |
+| Invoice editor | Edit lines with a live FACTURE preview, save a draft, issue it (small screens switch between Edit and Preview) |
+| Invoice page | See the rubber stamp (ÉMISE, PAYÉE, ANNULÉE), mark as paid / unpaid, cancel, use as template, export as PDF (Pro) |
 | Clients | Add, edit and delete in a side panel |
 | Declaration (Pro) | The month's total to declare, with a copy button |
 | Billing | Free: 5 invoices a month and 3 clients. Pro: no limits |
@@ -67,6 +67,7 @@ npm run dev                 # 8. open http://localhost:3002
 ```
 
 Demo login: **`demo@fatoora.example`** / **`demo-fatoora`**. Every name and number in the demo data is invented.
+The sign-in page has a button that uses this account. It only works after step 7.
 
 ### What Docker does here
 
@@ -128,13 +129,13 @@ server/                    everything that touches the database or the session
   account.ts               plan, usage, and the per-user lock
   invoices.ts, clients.ts, profile.ts
 lib/                       pure rules: no database, no React
-  money.ts, invoice-math.ts, dates.ts, plan.ts, invoice-status.ts
+  money.ts, invoice-math.ts, dates.ts, plan.ts, invoice-status.ts, turnover.ts
   schemas.ts, types.ts
 components/
   ui/                      small generic pieces: Button, Field, StatusPill…
   layout/                  Sidebar, Topbar, UserMenu
   motion/                  Reveal, AnimatedMoney
-  invoice/ clients/ declaration/ billing/ settings/ auth/
+  dashboard/ invoice/ clients/ declaration/ billing/ settings/ auth/
 prisma/                    schema.prisma, migrations/, seed.ts
 tests/unit/, tests/db/
 ```
@@ -273,6 +274,7 @@ code. `InvoiceEditor` must be client code, because it reacts to every key you pr
 
 `InvoiceDocument` has no `"use client"` and no state, so it works on **both** sides: in the live preview, on the
 invoice page, on the print page and next to the sign-in form. One document, four places, always identical.
+Only the stamp inside it is a small client component, because it moves.
 
 **Data goes down, events go up.** `LineItemsEditor` never changes the lines. It calls `onChange(newLines)` and its
 parent decides. There is one owner of the state, so two parts of the screen can never disagree.
@@ -293,7 +295,7 @@ survive a refresh, and the server can read them.
 
 You press **Issue invoice**.
 
-1. **Component.** `save(true)` in `components/invoice/invoice-editor.tsx` sends the client, the date and the lines.
+1. **Component.** After you confirm, `save(true)` in `components/invoice/invoice-editor.tsx` sends the client, the date and the lines.
    It does **not** send the totals.
 2. **Hook.** `useAction` (`components/ui/use-action.ts`) runs the action and remembers "pending" and errors.
 3. **Server Action.** `saveInvoiceAction` in `actions/invoices.ts`. The browser makes a POST request; anyone can
@@ -508,7 +510,9 @@ is still protected.
 
 - `components/motion/reveal.tsx` wraps a page. Elements with `data-reveal` fade up one after the other, and usage bars
   (`data-bar`) grow.
-- `components/motion/animated-money.tsx` counts up to an amount.
+- `components/motion/animated-money.tsx` counts up to an amount, or from the old amount to the new one.
+- `components/dashboard/turnover-chart.tsx` drops the sheets onto their piles.
+- `components/invoice/stamp.tsx` lands the stamp on the FACTURE, on opening and at each change of status.
 - `components/clients/client-panel.tsx` slides the panel in and out.
 
 Three rules keep it safe:
@@ -542,6 +546,8 @@ Three rules keep it safe:
 | "Unpaid total" is this month only | All unpaid invoices | An unpaid invoice from last month still matters |
 | After the 20th it shows "27 days left" with this month's date | It shows next month's date | The two must agree |
 | Free/Pro switch in the header | Kept, marked "Demo" | Useful to try both plans, but it must be honest |
+| Purple gradients on black | Green desk, white paper, red stamp ink | An identity that comes from invoices and banknotes |
+| A coloured status label only | Also a rubber stamp on the document | You see the state of an invoice without reading |
 | Real company names and numbers | Invented ones | Demo data should not use real companies |
 
 ### Trade-offs to know
@@ -553,6 +559,12 @@ Three rules keep it safe:
 - "Today" and the month limits always use Algiers time (`lib/dates.ts`), even if the server is in another country.
 - Sizes are limited (50 lines, 10 000 units, 10 million DA per unit) so all calculations stay exact integers.
 
+### The logo
+
+`app/icon.svg` is the letter **ف**, the first letter of فاتورة (invoice). It is drawn as a receipt that unrolls: the
+roll is the loop of the letter, the torn end is its tail, and its dot is the red stamp. The same torn edge is the
+`torn` utility in `app/globals.css`. `components/ui/logo.tsx` uses this one file, so there is one logo to change.
+
 ## 13. Exercises
 
 1. **Easy: change a rule.** Make the Free plan allow 10 invoices. *Start:* `lib/plan.ts`. How many files did you
@@ -562,8 +574,8 @@ Three rules keep it safe:
 3. **Medium: search.** Add a search box to the invoices page that filters by client name. *Hint:* put the text in the
    URL like `status`, and add it to the `where` in `listInvoices`. Issued invoices show the snapshot name: which name
    should the search use?
-4. **Medium: a chart.** Show the last 6 months of turnover as SVG bars on the dashboard. *Start:* a function in
-   `server/invoices.ts`, then a component that only receives `{ month, total }[]`. Add `data-reveal`.
+4. **Medium: more months.** Let the turnover chart show 6 or 12 months. *Start:* `months` in
+   `app/(app)/dashboard/page.tsx`. *Hint:* put the choice in the URL. What happens to the columns on a phone?
 5. **Hard: "Overdue".** Add a due date and show unpaid late invoices as Overdue. *Think first:* is it a new status in
    the database, or can it be **derived** from the date? Read section 6 again.
 6. **Hard: break it.** Remove `FOR NO KEY UPDATE` from `withUserLock` in `server/account.ts` and run

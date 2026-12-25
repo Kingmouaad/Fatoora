@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { InvoiceDocument } from "@/components/invoice/invoice-document";
 import { Reveal } from "@/components/motion/reveal";
+import { Guilloche } from "@/components/ui/guilloche";
 import { Logo } from "@/components/ui/logo";
 import { calculateTotals } from "@/lib/invoice-math";
 import { getUser } from "@/server/session";
@@ -14,18 +15,20 @@ const SAMPLE_PARTY = { address: "1 Rue de l'Exemple, Alger", email: "contact@stu
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   if (await getUser()) redirect("/dashboard");
   return (
-    <main className="grid min-h-dvh lg:grid-cols-2">
-      <Reveal className="mx-auto flex w-full max-w-[400px] flex-col justify-center gap-10 px-5 py-10">
+    <main className="grid min-h-dvh max-lg:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <Reveal className="mx-auto flex w-full max-w-[400px] flex-col gap-9 px-5 py-9 max-lg:row-start-2 lg:justify-center">
         <div data-reveal>
           <Logo />
         </div>
         <div data-reveal>{children}</div>
       </Reveal>
+      {/* The counter: on a small screen only the top of the invoice shows over the edge. */}
       <div
         aria-hidden
-        className="hidden items-center justify-center overflow-hidden border-l border-line bg-[radial-gradient(circle_at_70%_20%,rgba(124,108,246,.22),transparent_60%)] p-12 lg:flex"
+        className="relative flex justify-center overflow-hidden bg-linear-160 from-[#16855c] to-[#07382a] px-6 max-lg:h-[170px] max-lg:pt-9 lg:items-center lg:p-12"
       >
-        <div className="w-full max-w-[560px] -rotate-2">
+        <Guilloche className="text-white/16" />
+        <div className="relative w-full max-w-[560px] -rotate-3">
           <InvoiceDocument
             number="FAC-2026-001"
             issueDate="2026-07-14"
@@ -33,6 +36,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             client={{ ...SAMPLE_PARTY, name: "Client Exemple" }}
             lines={SAMPLE_LINES}
             totals={calculateTotals(SAMPLE_LINES)}
+            stamp="PAID"
           />
         </div>
       </div>

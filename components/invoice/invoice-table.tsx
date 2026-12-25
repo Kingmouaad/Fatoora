@@ -3,13 +3,14 @@ import { StatusPill } from "@/components/ui/status-pill";
 import { formatDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import type { InvoiceRow } from "@/lib/types";
+import { QuickPay } from "./quick-pay";
 
 export function InvoiceTable({ rows, emptyText }: { rows: InvoiceRow[]; emptyText: string }) {
   if (rows.length === 0) {
     return (
       <div className="px-5 py-12 text-center text-muted">
         <p className="mb-3">{emptyText}</p>
-        <Link href="/invoices/new" className="font-medium text-lilac hover:underline">
+        <Link href="/invoices/new" className="font-medium text-mint hover:underline">
           Create an invoice →
         </Link>
       </div>
@@ -44,7 +45,10 @@ export function InvoiceTable({ rows, emptyText }: { rows: InvoiceRow[]; emptyTex
               {formatMoney(row.total)}
             </td>
             <td className="px-5 py-[13px] max-sm:px-3">
-              <StatusPill status={row.status} />
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusPill status={row.status} />
+                {row.status === "SENT" && <QuickPay invoiceId={row.id} number={row.number} />}
+              </div>
             </td>
           </tr>
         ))}

@@ -20,14 +20,14 @@ export function UserMenu({ name, email }: UserMenuProps) {
     window.location.assign("/sign-in");
   }
 
-  const item = "block w-full rounded-lg px-3 py-2 text-left text-[13px] text-soft hover:bg-white/5";
+  const item = "block w-full rounded-lg px-3 py-2 text-left max-sm:py-3.5 text-[13px] text-soft hover:bg-white/5";
   return (
     <>
       <button
         type="button"
         popoverTarget="user-menu"
         aria-label="Account menu"
-        className="flex size-[34px] flex-none items-center justify-center rounded-full border border-white/8 bg-linear-135 from-[#3a3a44] to-[#22222a] text-[12.5px] font-semibold text-[#cfcfd6]"
+        className="flex size-[34px] max-sm:size-11 flex-none items-center justify-center rounded-full border border-white/8 bg-linear-135 from-brand to-side text-[12.5px] font-semibold text-soft"
       >
         {initials(name)}
       </button>
@@ -35,7 +35,7 @@ export function UserMenu({ name, email }: UserMenuProps) {
         ref={menu}
         id="user-menu"
         popover="auto"
-        className="fixed inset-auto top-[62px] right-4 m-0 w-60 rounded-xl border border-white/8 bg-[#0f0f14] p-1.5 text-ink shadow-[0_20px_60px_rgba(0,0,0,.6)] sm:right-[30px]"
+        className="fixed inset-auto top-[62px] right-4 m-0 w-60 rounded-xl border border-white/8 bg-card p-1.5 text-ink shadow-[0_20px_60px_rgba(0,0,0,.6)] sm:right-[30px]"
       >
         <div className="mb-1 border-b border-line px-3 py-2">
           <div className="truncate text-[13px] font-medium">{name}</div>

@@ -20,7 +20,7 @@ export function Sidebar({ plan, invoicesThisMonth }: SidebarProps) {
       <nav aria-label="Main" className="flex flex-col gap-[3px]">
         <NavLinks className="flex items-center gap-[11px] rounded-[9px] px-[11px] py-[9px] text-[13.5px] font-medium" showProBadge={isPro} />
       </nav>
-      <div className="mt-auto rounded-xl border border-line bg-[#0f0f14] p-3.5">
+      <div className="mt-auto rounded-xl border border-line bg-card p-3.5">
         <PlanChip plan={plan}>{isPro ? "Pro" : "Free"}</PlanChip>
         <p className="my-2.5 text-[11.5px] leading-normal text-faint">
           {isPro
@@ -28,7 +28,7 @@ export function Sidebar({ plan, invoicesThisMonth }: SidebarProps) {
             : `${invoicesThisMonth}/${FREE_LIMITS.invoicesPerMonth} invoices used this month.`}
         </p>
         <Link href="/billing" className={`${buttonClass(isPro ? "ghost" : "primary")} w-full py-2 text-[12.5px]`}>
-          {isPro ? "Gérer l’abonnement" : "Upgrade to Pro"}
+          {isPro ? "Manage plan" : "Upgrade to Pro"}
         </Link>
       </div>
     </aside>
@@ -56,12 +56,12 @@ function NavLinks({ className, showProBadge = false }: { className: string; show
         key={href}
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`transition-colors ${className} ${active ? "bg-[#816ef6]/14 text-[#ededf2]" : "text-[#8b8b96] hover:bg-white/5 hover:text-[#d8d8de]"}`}
+        className={`transition-colors ${className} ${active ? "bg-accent/18 text-ink" : "text-muted hover:bg-white/5 hover:text-soft"}`}
       >
         <Icon />
         {label}
         {showProBadge && href === "/declaration" && (
-          <span className="brand-gradient ml-auto rounded-[5px] px-1.5 py-0.5 text-[9.5px] font-semibold text-white">PRO</span>
+          <span className="bg-brand ml-auto rounded-[5px] px-1.5 py-0.5 text-[9.5px] font-semibold text-white">PRO</span>
         )}
       </Link>
     );

@@ -39,7 +39,7 @@ export function SellerForm({ seller }: { seller: Partial<Seller> }) {
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : "Save details"}
         </Button>
-        <span aria-live="polite" className="text-[13px] text-[#86efac]">
+        <span aria-live="polite" className="text-[13px] text-mint">
           {saved && "✓ Saved"}
         </span>
       </div>

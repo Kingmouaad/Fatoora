@@ -4,6 +4,7 @@ import { addMonths, formatDate, formatDayMonth, formatMonth, monthInstants, next
 import { canMoveTo, invoiceNumber } from "@/lib/invoice-status";
 import { canAddClient, canCreateInvoice } from "@/lib/plan";
 import { clientSchema, invoiceSchema } from "@/lib/schemas";
+import { turnoverByMonth } from "@/lib/turnover";
 
 test("the day and month change at midnight in Algiers, not in UTC", () => {
   assert.equal(todayInAlgiers(new Date("2026-12-31T22:59:59Z")), "2026-12-31");
@@ -65,4 +66,15 @@ test("server validation rejects bad input", () => {
     clientSchema.safeParse({ name: "A", nif: "123", nis: "", address: "", email: "", phone: "" }).success,
     false,
   );
+});
+
+test("turnover is grouped by issue month, and empty months stay", () => {
+  const invoice = (id: string, issueDate: string, status: "SENT" | "PAID") => ({ id, issueDate, status, total: 1_000 });
+  const months = turnoverByMonth(
+    [invoice("a", "2026-12-01", "SENT"), invoice("b", "2026-12-31", "PAID"), invoice("c", "2026-10-31", "PAID")],
+    ["2026-10", "2026-11", "2026-12"],
+  );
+  assert.deepEqual(months.map(({ total }) => total), [1_000, 0, 2_000]);
+  assert.deepEqual(months.map(({ unpaid }) => unpaid), [0, 0, 1]);
+  assert.deepEqual(months[2].sheets.map(({ id }) => id), ["a", "b"]); // order kept: the first one is the top of the pile
 });

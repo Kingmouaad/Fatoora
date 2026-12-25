@@ -25,7 +25,7 @@ export function ClientTable({ clients, onSelect }: ClientTableProps) {
             <tr key={client.id} data-reveal className="relative border-t border-white/5 hover:bg-white/3">
               <td className="px-5 py-[13px] max-sm:pr-1 max-sm:pl-4">
                 <div className="flex items-center gap-[11px]">
-                  <span aria-hidden className="flex size-[30px] flex-none items-center justify-center rounded-lg border border-white/7 bg-[#17171d] text-xs font-semibold text-[#a4a4ae]">
+                  <span aria-hidden className="flex size-[30px] flex-none items-center justify-center rounded-lg border border-white/7 bg-card text-xs font-semibold text-muted">
                     {initials(client.name)}
                   </span>
                   <button
@@ -38,7 +38,7 @@ export function ClientTable({ clients, onSelect }: ClientTableProps) {
                 </div>
               </td>
               <td className="hidden px-5 py-[13px] font-mono text-xs text-muted lg:table-cell">{client.nif || "—"}</td>
-              <td className="hidden px-5 py-[13px] text-[13px] wrap-anywhere text-[#a4a4ae] md:table-cell">{client.email || "—"}</td>
+              <td className="hidden px-5 py-[13px] text-[13px] wrap-anywhere text-muted md:table-cell">{client.email || "—"}</td>
               <td className="hidden px-5 py-[13px] text-right font-mono text-[13px] text-soft sm:table-cell">{client.invoices}</td>
               <td className="px-5 py-[13px] text-right font-mono text-[13px] whitespace-nowrap tabular-nums max-sm:pr-4">
                 {formatMoney(client.billed)} <span className="text-faint">DA</span>

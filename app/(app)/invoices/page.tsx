@@ -32,7 +32,7 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/invoice
             key={value ?? "all"}
             href={href(value)}
             aria-current={value === status ? "page" : undefined}
-            className={`rounded-lg px-3 py-1.5 text-[13px] font-medium ${value === status ? "bg-[#816ef6]/14 text-[#ededf2]" : "text-[#8b8b96] hover:bg-white/5"}`}
+            className={`rounded-lg px-3 py-1.5 text-[13px] font-medium max-sm:py-3.5 ${value === status ? "bg-accent/18 text-ink" : "text-muted hover:bg-white/5"}`}
           >
             {value ? STATUS_LABELS[value] : "All"}
           </Link>

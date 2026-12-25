@@ -71,7 +71,7 @@ export default async function BillingPage() {
           included={["Unlimited invoices", "Unlimited clients", "Monthly ANAE declaration summary", "PDF export", "Priority support (not in this demo)"]}
         >
           {isPro ? (
-            <p className="mt-[22px] rounded-[10px] border border-violet-500/40 bg-violet-500/10 p-[11px] text-center text-[13.5px] font-semibold text-lilac">
+            <p className="mt-[22px] rounded-[10px] border border-accent/40 bg-accent/10 p-[11px] text-center text-[13.5px] font-semibold text-mint">
               Your current plan
             </p>
           ) : (

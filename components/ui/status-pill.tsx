@@ -1,10 +1,10 @@
 import { type InvoiceStatus, STATUS_LABELS } from "@/lib/invoice-status";
 
 const COLORS: Record<InvoiceStatus, { pill: string; dot: string }> = {
-  DRAFT: { pill: "bg-[#94949e]/14 text-[#b8b8c2]", dot: "bg-[#8a8a94]" },
-  SENT: { pill: "bg-indigo-500/16 text-[#a5b4fc]", dot: "bg-[#818cf8]" },
-  PAID: { pill: "bg-green-500/14 text-[#86efac]", dot: "bg-[#4ade80]" },
-  CANCELLED: { pill: "bg-rose-500/14 text-danger", dot: "bg-[#fb7185]" },
+  DRAFT: { pill: "bg-[#9aaca1]/14 text-soft", dot: "bg-[#9aaca1]" },
+  SENT: { pill: "bg-[#7ea6ff]/16 text-[#b4ccff]", dot: "bg-[#7ea6ff]" },
+  PAID: { pill: "bg-accent/14 text-mint", dot: "bg-accent" },
+  CANCELLED: { pill: "bg-rose-500/14 text-danger", dot: "bg-stamp" },
 };
 
 export function StatusPill({ status }: { status: InvoiceStatus }) {
